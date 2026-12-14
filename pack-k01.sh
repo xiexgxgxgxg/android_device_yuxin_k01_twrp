@@ -10,6 +10,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp -a "$product/recovery/root" "$tmp/root"
 cp "$here/init.recovery.usb.rc" "$tmp/root/"
+sed -i '/^service adbd /a\    seclabel u:r:adbd:s0' "$tmp/root/init.rc"
 cp "$here/recovery.fstab" "$tmp/root/etc/recovery.fstab"
 cd "$tmp/root"
 rm -rf sbin/etc/terminfo sbin/bash sbin/nano sbin/charger sbin/me.twrp.twrpapp.apk sbin/privapp-permissions-twrpapp.xml
