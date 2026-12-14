@@ -19,6 +19,8 @@ version=$(awk '$2 == "TW_THEME_VERSION" {print $3}' "$top/bootable/recovery/vari
 [[ $version =~ ^[0-9]+$ ]]
 grep -q 'name="watch.xml"' twres/ui.xml
 test -s twres/watch.xml
+# The upstream watch Change TWRP Folder cancel button refers to a portrait-only style.
+sed -i 's/style="main_button_half_width_low"/style="main_button_half_height"/g' twres/watch.xml
 sed -i "s/{themeversion}/$version/g" twres/{ui,splash}.xml
 rm -f twres/{portrait,landscape}.xml sbin/libtwrpmtp-ffs.so
 readelf -d sbin/recovery | grep 'libtwrpmtp-legacy.so' >/dev/null
