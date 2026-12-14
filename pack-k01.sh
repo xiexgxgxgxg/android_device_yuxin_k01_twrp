@@ -25,7 +25,7 @@ done
 for file in init sbin/recovery sbin/adbd sbin/sh sbin/linker64; do test -x "$file"; done
 if [[ ${K01_BOOTLOG:-0} == 1 ]]; then
     mv init init.real
-    "${strip%strip}gcc" -nostdlib -static -fno-stack-protector -Os -s -Wl,-e,_start "$here/bootlog.c" -o init
+    "${strip%strip}gcc" -nostdlib -static -fno-stack-protector -Os -s -Wl,-e,_start "$here/bootlog.c" -std=gnu99 -o init
     chmod 0750 init
 fi
 "$bin/mkbootfs" "$tmp/root" | gzip -n -9 > "$tmp/ramdisk.gz"
