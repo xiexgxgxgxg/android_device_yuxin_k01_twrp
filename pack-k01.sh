@@ -4,6 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 top=$(cd "$here/../../.." && pwd)
 out=$(realpath "${OUT_DIR:-$top/out}")
+python3 "$here/install-kernel.py" "$here/prebuilt/Image.gz-dtb"
 product=$out/target/product/k01
 bin=$out/host/linux-x86/bin
 tmp=$(mktemp -d)
