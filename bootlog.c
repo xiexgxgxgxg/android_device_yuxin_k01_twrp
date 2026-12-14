@@ -28,6 +28,13 @@ static void save(const char *path,L n){
     for(L p=0;p<n;){L r=sys(64,fd,buf+p,n-p,0,0);if(r<=0)break;p+=r;}
     sys(82,fd,0,0,0,0);closefd(fd);
 }
+static void snapshot(const char *name,const char *path){
+    int fd=sys(56,at,path,0,0,0);
+    if(fd<0)return;
+    L n=sys(63,fd,buf,sizeof buf,0,0);
+    closefd(fd);
+    save(name,n);
+}
 static void record(void){
     for(int i=0;i<40 && !check("/sys/class/block/mmcblk0p21/uevent","PARTNAME=cache\n");i++)delay();
     if(!check("/sys/class/block/mmcblk0p21/uevent","PARTNAME=cache\n") ||
@@ -46,6 +53,13 @@ static void record(void){
             save(file,sys(116,3,buf,sizeof buf,0,0));
             int fd=sys(56,at,"/tmp/recovery.log",0,0,0);
             if(fd>=0){save("twrp.log",sys(63,fd,buf,sizeof buf,0,0));closefd(fd);}
+            if(i>=10){
+                snapshot("i2c.log","/sys/bus/i2c/devices/1-0038/uevent");
+                snapshot("input.log","/proc/bus/input/devices");
+                snapshot("usb.log","/sys/class/android_usb/android0/functions");
+                snapshot("state.log","/sys/class/android_usb/android0/state");
+                snapshot("irq.log","/proc/interrupts");
+            }
             int dir=sys(56,at,".",0,0,0);sys(82,dir,0,0,0,0);closefd(dir);
         }
         delay();
