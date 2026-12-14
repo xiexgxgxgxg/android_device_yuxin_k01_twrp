@@ -6,3 +6,4 @@ PRODUCT_NAME := omni_k01
 PRODUCT_BRAND := YUXIN
 PRODUCT_MODEL := YUXIN K01
 PRODUCT_MANUFACTURER := alps
+PRODUCT_COPY_FILES += device/yuxin/k01/init.recovery.usb.rc:recovery/root/init.recovery.usb.rc
