@@ -1,18 +1,36 @@
-# The K01 kernel exports the legacy android_usb gadget and FunctionFS.
+# Android 9 adbd checks ep0 only once. Wait for recovery policy setup and
+# give the root daemon access to the complete FunctionFS path.
 on fs
-    write /sys/devices/platform/mt_usb/cmode 1
+    mkdir /dev/usb-ffs 0755 root root
+    mkdir /dev/usb-ffs/adb 0750 root shell
+    mount functionfs adb /dev/usb-ffs/adb uid=0,gid=2000
+    setprop sys.usb.ffs.aio_compat 1
     write /sys/class/android_usb/android0/enable 0
     write /sys/class/android_usb/android0/idVendor 0bb4
-    write /sys/class/android_usb/android0/idProduct 0c01
     write /sys/class/android_usb/android0/iManufacturer YUXIN
     write /sys/class/android_usb/android0/iProduct K01
     write /sys/class/android_usb/android0/iSerial ${ro.serialno}
-    mkdir /dev/usb-ffs 0770 shell shell
-    mkdir /dev/usb-ffs/adb 0770 shell shell
-    mount functionfs adb /dev/usb-ffs/adb uid=2000,gid=2000
     write /sys/class/android_usb/android0/f_ffs/aliases adb
+
+on property:init.svc.set_permissive=stopped
+    write /sys/devices/platform/mt_usb/cmode 1
+    setprop sys.usb.config adb
+    start adbd
+
+on property:sys.usb.config=none
+    write /sys/class/android_usb/android0/enable 0
+    setprop sys.usb.state none
+
+on property:sys.usb.config=adb && property:sys.usb.ffs.ready=1
+    write /sys/class/android_usb/android0/enable 0
+    write /sys/class/android_usb/android0/idProduct 0c01
     write /sys/class/android_usb/android0/functions adb
     write /sys/class/android_usb/android0/enable 1
-    setprop sys.usb.ffs.aio_compat 1
-    start adbd
     setprop sys.usb.state adb
+
+on property:sys.usb.config=mtp,adb && property:sys.usb.ffs.ready=1
+    write /sys/class/android_usb/android0/enable 0
+    write /sys/class/android_usb/android0/idProduct 0c02
+    write /sys/class/android_usb/android0/functions mtp,adb
+    write /sys/class/android_usb/android0/enable 1
+    setprop sys.usb.state mtp,adb
