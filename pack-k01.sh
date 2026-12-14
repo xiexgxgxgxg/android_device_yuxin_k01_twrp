@@ -14,6 +14,14 @@ cp "$here/init.recovery.usb.rc" "$tmp/root/"
 sed -i '/^service adbd /a\    seclabel u:r:adbd:s0' "$tmp/root/init.rc"
 cp "$here/recovery.fstab" "$tmp/root/etc/recovery.fstab"
 cd "$tmp/root"
+# Incremental theme switches may leave placeholders and stale resources.
+version=$(awk '$2 == "TW_THEME_VERSION" {print $3}' "$top/bootable/recovery/variables.h")
+[[ $version =~ ^[0-9]+$ ]]
+grep -q 'name="watch.xml"' twres/ui.xml
+test -s twres/watch.xml
+sed -i "s/{themeversion}/$version/g" twres/{ui,splash}.xml
+rm -f twres/{portrait,landscape}.xml sbin/libtwrpmtp-ffs.so
+readelf -d sbin/recovery | grep 'libtwrpmtp-legacy.so' >/dev/null
 rm -rf sbin/etc/terminfo sbin/bash sbin/nano sbin/charger sbin/me.twrp.twrpapp.apk sbin/privapp-permissions-twrpapp.xml
 rm -f init.recovery.nano.rc
 # Remove DWARF and embedded debug symbols without touching the runtime symbol table.
