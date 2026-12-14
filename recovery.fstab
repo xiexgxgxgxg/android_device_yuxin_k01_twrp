@@ -8,3 +8,4 @@
 /nvdata ext4 /dev/block/platform/mtk-msdc.0/11230000.msdc0/by-name/nvdata flags=backup=1
 /protect_f ext4 /dev/block/platform/mtk-msdc.0/11230000.msdc0/by-name/protect1 flags=backup=1
 /protect_s ext4 /dev/block/platform/mtk-msdc.0/11230000.msdc0/by-name/protect2 flags=backup=1
+/external_sd auto /dev/block/mmcblk1p1 /dev/block/mmcblk1 flags=storage;removable;display="Micro SD card";storagename="Micro SD card"
