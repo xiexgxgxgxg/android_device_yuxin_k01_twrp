@@ -23,6 +23,11 @@ for file in init sbin/*; do
     fi
 done
 for file in init sbin/recovery sbin/adbd sbin/sh sbin/linker64; do test -x "$file"; done
+if [[ ${K01_BOOTLOG:-0} == 1 ]]; then
+    mv init init.real
+    "${strip%strip}gcc" -nostdlib -static -fno-stack-protector -Os -s -Wl,-e,_start "$here/bootlog.c" -o init
+    chmod 0750 init
+fi
 "$bin/mkbootfs" "$tmp/root" | gzip -n -9 > "$tmp/ramdisk.gz"
 "$bin/mkbootimg" --kernel "$here/prebuilt/Image.gz-dtb" --ramdisk "$tmp/ramdisk.gz" \
     --cmdline 'bootopt=64S3,32N2,64N2 androidboot.hardware=mt6735 buildvariant=eng' \
